@@ -73,3 +73,17 @@ def add_business_days(start: date, days: int) -> date:
         if current.weekday() < 5:
             remaining -= 1
     return current
+
+
+def previous_weekday(reference: date, weekday: int) -> date:
+    days_back = (reference.weekday() - weekday) % 7
+    if days_back == 0:
+        days_back = 7
+    return reference - timedelta(days=days_back)
+
+
+def next_weekday(reference: date, weekday: int) -> date:
+    days_forward = (weekday - reference.weekday()) % 7
+    if days_forward == 0:
+        days_forward = 7
+    return reference + timedelta(days=days_forward)

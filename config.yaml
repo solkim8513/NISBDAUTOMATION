@@ -1,4 +1,6 @@
 short_duration_business_days: 5
+bd_review_weekday: 1
+review_due_grace_business_days: 1
 followup_lookahead_business_days: 3
 stale_watch_days: 14
 include_normal_short_duration: false

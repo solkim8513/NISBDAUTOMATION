@@ -17,6 +17,8 @@ def find_related_rows(rows: list[OpportunityRow], minimum_score: float = 88) -> 
                 RelatedRowMatch(
                     row_a=row_a.row_number,
                     row_b=row_b.row_number,
+                    item_a=row_a.item_number,
+                    item_b=row_b.item_number,
                     similarity_score=round(score, 1),
                     confidence="High" if score >= 90 else "Medium",
                     reasons="; ".join(reasons),

@@ -8,6 +8,8 @@ from pydantic import BaseModel, Field
 
 class AppConfig(BaseModel):
     short_duration_business_days: int = 5
+    bd_review_weekday: int = 1
+    review_due_grace_business_days: int = 1
     followup_lookahead_business_days: int = 3
     stale_watch_days: int = 14
     include_normal_short_duration: bool = False

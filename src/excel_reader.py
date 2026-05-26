@@ -11,6 +11,7 @@ from src.normalizer import normalize_row
 
 
 TARGET_COLUMNS = {
+    "item_number": ["Item", "Item #", "No.", "Number", "#"],
     "date_added": ["Date Added"],
     "action": ["Follow-up Action (Date)", "Follow-up Action", "Action", "Comments", "Notes", "Director Comments"],
     "capture": ["Capture"],
@@ -51,7 +52,7 @@ def infer_column_mapping(columns: list[str], df: pd.DataFrame) -> tuple[dict[str
         if exact:
             mapping[field] = exact
             continue
-        if field == "due_date":
+        if field in {"due_date", "item_number"}:
             continue
         fuzzy_choices = [col for col in columns if col]
         best = process.extractOne(" ".join(candidates), fuzzy_choices, scorer=fuzz.WRatio) if fuzzy_choices else None
@@ -60,6 +61,8 @@ def infer_column_mapping(columns: list[str], df: pd.DataFrame) -> tuple[dict[str
             warnings.append(f"Mapped {field} to '{best[0]}' by fuzzy score {best[1]:.0f}.")
 
     unnamed_comment_columns = [col for col in columns if col.startswith("Column_")]
+    if "item_number" not in mapping and "Column_1" in columns:
+        mapping["item_number"] = "Column_1"
     action_words = ("proceed", "no-bid", "no bid", "gate", "watch", "follow", "capture", "research")
     count = 1
     for col in unnamed_comment_columns:

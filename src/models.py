@@ -16,11 +16,13 @@ class ActionEvent(BaseModel):
 
 class OpportunityRow(BaseModel):
     row_number: int
+    item_number: str = ""
     name: str = ""
     source: str = ""
     status: str = ""
     summary: str = ""
     action_text: str = ""
+    primary_action_text: str = ""
     due_date: date | None = None
     date_added: date | None = None
     link: str = ""
@@ -34,6 +36,7 @@ class Alert(BaseModel):
     alert_type: str
     alert_level: str
     row_number: int
+    item_number: str = ""
     opportunity_name: str
     source: str
     relevant_date: date | None = None
@@ -45,6 +48,8 @@ class Alert(BaseModel):
 class RelatedRowMatch(BaseModel):
     row_a: int
     row_b: int
+    item_a: str = ""
+    item_b: str = ""
     similarity_score: float
     confidence: str
     reasons: str

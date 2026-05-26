@@ -38,7 +38,7 @@ EMAIL_TEMPLATE = """<!doctype html>
   <h2>Run Summary</h2>
   <ul>
     <li>Rows reviewed: {rows_scanned}</li>
-    <li>Short-duration timing risks: {short_count}</li>
+    <li>Short-duration timing risks before the next Tuesday review window: {short_count}</li>
     <li>Watchlist / follow-up risks: {followup_count}</li>
     <li>Possible related-row pairs found for analyst review: {related_count}</li>
     <li>Duplicate alerts skipped from prior runs: {duplicate_alerts_skipped}</li>
@@ -49,8 +49,8 @@ EMAIL_TEMPLATE = """<!doctype html>
     We reviewed the active BD Summary tracker and identified several timing risks where short-duration RFI/MRAS/Sources Sought items or watchlist follow-ups may require confirmation. These are not bid/no-bid recommendations. They are timing and follow-up checks to help prevent items from slipping between review cycles.
   </div>
 
-  <h2>Short-duration RFI/MRAS Items</h2>
-  <p>These items may require review because the tracker text indicates an RFI/MRAS/Sources Sought or similar item with a near-term due date.</p>
+  <h2>Short-duration Items Before Next Tuesday Review</h2>
+  <p>These items may require review because they appear to have arrived after the prior Tuesday BD review and are due before or near the next Tuesday review window.</p>
   {short_alert_table}
 
   <h2>Watchlist / Follow-up Items</h2>
@@ -145,7 +145,7 @@ def write_outputs(
 
 
 def _write_alert_csv(path: Path, alerts: list[Alert]) -> Path:
-    fields = ["alert_key", "alert_type", "alert_level", "row_number", "opportunity_name", "source", "relevant_date", "reason", "confidence", "matched_text"]
+    fields = ["alert_key", "alert_type", "alert_level", "item_number", "row_number", "opportunity_name", "source", "relevant_date", "reason", "confidence", "matched_text"]
     with path.open("w", newline="", encoding="utf-8") as handle:
         writer = csv.DictWriter(handle, fieldnames=fields)
         writer.writeheader()
@@ -167,7 +167,7 @@ def _write_dict_csv(path: Path, rows: list[dict[str, Any]]) -> Path:
 
 
 def _write_related_csv(path: Path, matches: list[RelatedRowMatch]) -> Path:
-    fields = ["row_a", "row_b", "similarity_score", "confidence", "reasons"]
+    fields = ["item_a", "item_b", "row_a", "row_b", "similarity_score", "confidence", "reasons"]
     with path.open("w", newline="", encoding="utf-8") as handle:
         writer = csv.DictWriter(handle, fieldnames=fields)
         writer.writeheader()
@@ -206,10 +206,11 @@ def _write_email(
 def _alert_table(alerts: list[Alert]) -> str:
     if not alerts:
         return "<p>No items detected.</p>"
-    rows = ["<table><tr><th>Level</th><th>Row</th><th>Opportunity</th><th>Date</th><th>Plain-language reason</th></tr>"]
+    rows = ["<table><tr><th>Level</th><th>Item #</th><th>Opportunity</th><th>Date</th><th>Plain-language reason</th></tr>"]
     for alert in alerts:
+        item_number = alert.item_number or str(alert.row_number)
         rows.append(
-            f"<tr><td>{escape(alert.alert_level)}</td><td>{alert.row_number}</td><td>{escape(alert.opportunity_name)}</td><td>{alert.relevant_date or ''}</td><td>{escape(_friendly_reason(alert))}</td></tr>"
+            f"<tr><td>{escape(alert.alert_level)}</td><td>{escape(item_number)}</td><td>{escape(alert.opportunity_name)}</td><td>{alert.relevant_date or ''}</td><td>{escape(_friendly_reason(alert))}</td></tr>"
         )
     rows.append("</table>")
     return "\n".join(rows)
@@ -229,11 +230,13 @@ def _related_table(related_rows: list[RelatedRowMatch], limit: int = 5) -> str:
     rows = [
         """
   <table>
-    <tr><th>Row A</th><th>Row B</th><th>Score</th><th>Confidence</th><th>Reasons</th></tr>"""
+    <tr><th>Item A</th><th>Item B</th><th>Score</th><th>Confidence</th><th>Reasons</th></tr>"""
     ]
     for item in related_rows[:limit]:
+        item_a = item.item_a or str(item.row_a)
+        item_b = item.item_b or str(item.row_b)
         rows.append(
-            f"<tr><td>{item.row_a}</td><td>{item.row_b}</td><td>{item.similarity_score}</td><td>{escape(item.confidence)}</td><td>{escape(item.reasons)}</td></tr>"
+            f"<tr><td>{escape(item_a)}</td><td>{escape(item_b)}</td><td>{item.similarity_score}</td><td>{escape(item.confidence)}</td><td>{escape(item.reasons)}</td></tr>"
         )
     rows.append("</table>")
     if len(related_rows) > limit:

@@ -18,7 +18,8 @@ def normalize_row(row_number: int, raw: dict[str, Any], mapping: dict[str, str])
             return ""
         return str(value).strip()
 
-    action_parts = [get("action")]
+    primary_action_text = get("action")
+    action_parts = [primary_action_text]
     for key in sorted(k for k in mapping if k.startswith("comment_")):
         value = get(key)
         if value:
@@ -30,15 +31,17 @@ def normalize_row(row_number: int, raw: dict[str, Any], mapping: dict[str, str])
 
     return OpportunityRow(
         row_number=row_number,
+        item_number=get("item_number"),
         name=get("name"),
         source=get("source"),
         status=status,
         summary=get("summary"),
         action_text=action_text,
+        primary_action_text=primary_action_text,
         due_date=due_date,
         date_added=parse_date(get("date_added")),
         link=get("link") or get("rfi_link"),
         combined_text=combined_text,
         raw=raw,
-        events=parse_action_history(action_text),
+        events=parse_action_history(primary_action_text),
     )
