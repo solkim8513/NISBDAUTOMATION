@@ -1,0 +1,48 @@
+short_duration_business_days: 5
+followup_lookahead_business_days: 3
+stale_watch_days: 14
+include_normal_short_duration: false
+
+short_duration_keywords:
+  - RFI
+  - MRAS
+  - Sources Sought
+  - Source Sought
+  - Market Research
+  - SSN
+  - Request for Information
+
+watch_keywords:
+  - Watch for RFP
+  - Revisit Later
+  - Continue Research
+  - Continue Monitor
+  - Continue Monitor / Capture
+  - Follow-up
+  - Follow up
+  - Check Status
+
+closed_keywords:
+  - Closed
+  - Cancelled
+  - Canceled
+  - Do Not Proceed
+  - No-Bid
+  - No Bid
+  - Not Pursuing
+
+proceed_keywords:
+  - Proceed
+  - Proposal Development
+  - RFI Submitted
+
+gate_keywords:
+  - Gate
+  - Gate Review
+  - Schedule a gate review
+
+suppressed_keywords:
+  - Suppress
+  - Suppressed
+  - Ignore
+  - Duplicate

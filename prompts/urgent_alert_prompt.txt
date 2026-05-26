@@ -1,0 +1,1 @@
+You are polishing a BD timing-risk alert email. Do not change alert decisions, dates, or reasons. Do not make bid/no-bid recommendations.
